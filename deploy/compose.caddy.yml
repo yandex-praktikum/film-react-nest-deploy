@@ -1,0 +1,8 @@
+services:
+  caddy:
+    environment:
+      FILM_SITE: ${FILM_DOMAIN:?Set FILM_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+    ports:
+      - '80:80'
+      - '443:443'
