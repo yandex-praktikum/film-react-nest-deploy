@@ -12,6 +12,19 @@ release="releases/$slot"
 exec 9>"$root/.release.lock"
 flock -w 300 9
 
+for marker in current .pending; do
+  if [[ -L "$root/$marker" ]]; then
+    target=$(readlink "$root/$marker")
+    [[ "$target" =~ ^releases/v[0-9]+\.[0-9]+\.[0-9]+-[0-9]+-[0-9]+$ && -d "$root/$target" ]] || {
+      printf 'Неизвестный указатель релиза: %s\n' "$marker" >&2
+      exit 1
+    }
+  elif [[ -e "$root/$marker" ]]; then
+    printf 'Имя %s зарезервировано для указателя релиза.\n' "$marker" >&2
+    exit 1
+  fi
+done
+
 compose_at() {
   local directory="$root/$1"
   shift
